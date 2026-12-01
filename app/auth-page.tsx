@@ -20,10 +20,10 @@ export default function AuthPage({ initialMode }: AuthPageProps) {
   const [notice, setNotice] = useState("");
   const isSignup = mode === "signup";
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setNotice("This preview isn't connected to an authentication service yet.");
-  }
+  // function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  //   event.preventDefault();
+  //   setNotice("This preview isn't connected to an authentication service yet.");
+  // }
 
   async function handleRegister(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -45,6 +45,7 @@ export default function AuthPage({ initialMode }: AuthPageProps) {
       setNotice("Account created successfully.");
     } catch (err) {
       setNotice("Unable to create your account. Please try again.");
+      console.log(err);
     }
   }
 
