@@ -1,59 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import type { State } from "./auth-form";
 import styles from "./auth-page.module.css";
 
-
-type AuthPageProps = {
-  initialMode: "login" | "signup";
-};
-
-type RegisterData  = {
-  name: string;
-  email: string;
-  password:  string;
-}
-export default function AuthPage({ initialMode }: AuthPageProps) {
-  const [mode, setMode] = useState(initialMode);
-  const [showPassword, setShowPassword] = useState(false);
-  const [notice, setNotice] = useState("");
-  const isSignup = mode === "signup";
-
-  // function handleSubmit(event: FormEvent<HTMLFormElement>) {
-  //   event.preventDefault();
-  //   setNotice("This preview isn't connected to an authentication service yet.");
-  // }
-
-  async function handleRegister(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const formData = new FormData(e.currentTarget);
-    const data: RegisterData = {
-      name: String(formData.get("name") ?? ""),
-      email: String(formData.get("email") ?? ""),
-      password: String(formData.get("password") ?? ""),
-    };
-
-    try {
-      const res = await fetch("http://localhost:8080/api/users/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
-      console.log(res);
-      if (!res.ok) throw new Error("Registration failed");
-      setNotice("Account created successfully.");
-    } catch (err) {
-      setNotice("Unable to create your account. Please try again.");
-      console.log(err);
-    }
-  }
-
-  function switchMode(nextMode: "login" | "signup") {
-    setMode(nextMode);
-    setNotice("");
-  }
-
+export default function AuthPage({ isSignup = false, state, children }: {
+  isSignup?: boolean; state: State; children: React.ReactNode;
+}) {
   return (
     <main className={styles.page}>
       <section className={styles.authShell} aria-label="Account access">
@@ -150,7 +103,6 @@ export default function AuthPage({ initialMode }: AuthPageProps) {
                 href="/login"
                 aria-current={!isSignup ? "page" : undefined}
                 className={!isSignup ? styles.activeTab : ""}
-                onClick={() => switchMode("login")}
               >
                 Sign in
               </Link>
@@ -158,7 +110,6 @@ export default function AuthPage({ initialMode }: AuthPageProps) {
                 href="/signup"
                 aria-current={isSignup ? "page" : undefined}
                 className={isSignup ? styles.activeTab : ""}
-                onClick={() => switchMode("signup")}
               >
                 Create account
               </Link>
@@ -168,7 +119,7 @@ export default function AuthPage({ initialMode }: AuthPageProps) {
               className={styles.googleButton}
               type="button"
               onClick={() =>
-                setNotice("Google sign-in isn't connected in this preview.")
+                state.inform("Google sign-in isn't connected in this preview.")
               }
             >
               <svg viewBox="0 0 18 18" aria-hidden="true">
@@ -198,86 +149,7 @@ export default function AuthPage({ initialMode }: AuthPageProps) {
               <span />
             </div>
 
-            <form className={styles.form} onSubmit={handleRegister}>
-              {isSignup && (
-                <div className={styles.field}>
-                  <label htmlFor="name">Your name</label>
-                  <input
-                    autoComplete="name"
-                    id="name"
-                    name="name"
-                    placeholder="e.g. Alex Morgan"
-                    required
-                  />
-                </div>
-              )}
-
-              <div className={styles.field}>
-                <label htmlFor="email">Email address</label>
-                <input
-                  autoComplete="email"
-                  id="email"
-                  name="email"
-                  placeholder="you@example.com"
-                  required
-                  type="email"
-                />
-              </div>
-
-              <div className={styles.field}>
-                <div className={styles.labelRow}>
-                  <label htmlFor="password">Password</label>
-                  {!isSignup && (
-                    <a href="mailto:hello@morrow.example?subject=Password%20reset">
-                      Forgot password?
-                    </a>
-                  )}
-                </div>
-                <div className={styles.passwordInput}>
-                  <input
-                    autoComplete={isSignup ? "new-password" : "current-password"}
-                    id="password"
-                    minLength={8}
-                    name="password"
-                    placeholder="At least 8 characters"
-                    required
-                    type={showPassword ? "text" : "password"}
-                  />
-                  <button
-                    aria-label={showPassword ? "Hide password" : "Show password"}
-                    className={styles.visibilityButton}
-                    onClick={() => setShowPassword((visible) => !visible)}
-                    type="button"
-                  >
-                    {showPassword ? "Hide" : "Show"}
-                  </button>
-                </div>
-              </div>
-
-              {isSignup ? (
-                <label className={styles.checkRow}>
-                  <input required type="checkbox" />
-                  <span>
-                    I agree to the <a href="#terms">Terms of Service</a> and{" "}
-                    <a href="#privacy">Privacy Policy</a>
-                  </span>
-                </label>
-              ) : (
-                <label className={styles.checkRow}>
-                  <input type="checkbox" />
-                  <span>Keep me signed in</span>
-                </label>
-              )}
-
-              <button className={styles.submitButton} type="submit">
-                {isSignup ? "Create your account" : "Sign in"}
-                <span aria-hidden="true">→</span>
-              </button>
-
-              <p className={styles.formNotice} aria-live="polite">
-                {notice}
-              </p>
-            </form>
+            {children}
 
             <p className={styles.termsNote}>
               By continuing, you agree to our <a href="#terms">Terms</a> and{" "}
@@ -291,6 +163,12 @@ export default function AuthPage({ initialMode }: AuthPageProps) {
           </footer>
         </section>
       </section>
+      {state.notice && (
+        <div className={styles.toast} data-failed={state.notice.failed}>
+          <span role={state.notice.failed ? "alert" : "status"}>{state.notice.message}</span>
+          <button type="button" aria-label="Dismiss message" onClick={state.dismiss}>×</button>
+        </div>
+      )}
     </main>
   );
 }

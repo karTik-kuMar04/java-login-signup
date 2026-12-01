@@ -645,3 +645,36 @@
     transition: none;
   }
 }
+
+.field input[aria-invalid="true"] { border-color: #a34236; }
+.error { color: #963c30; font-size: 12px; line-height: 1.4; }
+.submitButton:disabled { cursor: wait; opacity: .78; transform: none; }
+.spinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid #ffffff60;
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+.toast {
+  position: fixed;
+  z-index: 2;
+  inset: auto 16px 20px auto;
+  max-width: calc(100% - 32px);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 14px;
+  border: 1px solid #ccd8cd;
+  border-left: 4px solid #48654d;
+  border-radius: 10px;
+  background: #fff;
+  color: #294435;
+  font-size: 14px;
+  box-shadow: 0 8px 30px #26382a26;
+}
+.toast[data-failed=true] { border-left-color: #a34236; }
+.toast button { padding: 4px 6px; cursor: pointer; font-size: 18px; }
