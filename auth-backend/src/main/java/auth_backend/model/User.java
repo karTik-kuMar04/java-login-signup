@@ -8,6 +8,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Size;
 
+import org.springframework.data.mongodb.core.index.Indexed;
+
 @Document(collection = "users")
 
 public class User {
@@ -20,6 +22,7 @@ public class User {
 
     @NotBlank(message = "Email is required")
     @Email(message = "Invalid Email address")
+    @Indexed(unique = true)
     private String email;
 
     @NotBlank(message = "Password is required")

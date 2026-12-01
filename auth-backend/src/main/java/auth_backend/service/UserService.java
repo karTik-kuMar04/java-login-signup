@@ -5,7 +5,7 @@ import auth_backend.repository.UserRepository;
 
 import org.springframework.stereotype.Service;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
+import java.util.Optional;
 
 import java.util.List;
 
@@ -34,5 +34,24 @@ public class UserService {
 
     public List<User> getAllUsers() {
         return userRepository.findAll();
+    }
+
+    public Optional<User> loginUser(String email, String password) {
+        Optional<User> user = userRepository.findByEmail(email);
+
+        if (user.isEmpty())
+            return Optional.empty();
+
+        User existingUser = user.get();
+
+        boolean passwordMacthes = passwordEncoder.matches(
+            password,
+            existingUser.getPassword()
+        );
+
+        if (!passwordMacthes)
+            return Optional.empty();
+
+        return Optional.of(existingUser);
     }
 }

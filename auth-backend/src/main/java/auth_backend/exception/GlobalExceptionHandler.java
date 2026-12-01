@@ -1,10 +1,12 @@
 package auth_backend.exception;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.dao.DuplicateKeyException;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -33,4 +35,15 @@ public class GlobalExceptionHandler {
                     "errors", errors
                 ));
     }
+
+    @ExceptionHandler(DuplicateKeyException.class)
+    public ResponseEntity<?> hamdleDuplicateKeyException(
+        DuplicateKeyException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.CONFLICT)
+                    .body(Map.of(
+                        "success", false,
+                        "message", "Email already registered"
+                    ));
+        }
 }

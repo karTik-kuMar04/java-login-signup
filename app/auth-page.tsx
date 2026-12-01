@@ -4,10 +4,16 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import styles from "./auth-page.module.css";
 
+
 type AuthPageProps = {
   initialMode: "login" | "signup";
 };
 
+type RegisterData  = {
+  name: string;
+  email: string;
+  password:  string;
+}
 export default function AuthPage({ initialMode }: AuthPageProps) {
   const [mode, setMode] = useState(initialMode);
   const [showPassword, setShowPassword] = useState(false);
@@ -17,6 +23,29 @@ export default function AuthPage({ initialMode }: AuthPageProps) {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setNotice("This preview isn't connected to an authentication service yet.");
+  }
+
+  async function handleRegister(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    const data: RegisterData = {
+      name: String(formData.get("name") ?? ""),
+      email: String(formData.get("email") ?? ""),
+      password: String(formData.get("password") ?? ""),
+    };
+
+    try {
+      const res = await fetch("http://localhost:8080/api/users/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      console.log(res);
+      if (!res.ok) throw new Error("Registration failed");
+      setNotice("Account created successfully.");
+    } catch (err) {
+      setNotice("Unable to create your account. Please try again.");
+    }
   }
 
   function switchMode(nextMode: "login" | "signup") {
@@ -168,7 +197,7 @@ export default function AuthPage({ initialMode }: AuthPageProps) {
               <span />
             </div>
 
-            <form className={styles.form} onSubmit={handleSubmit}>
+            <form className={styles.form} onSubmit={handleRegister}>
               {isSignup && (
                 <div className={styles.field}>
                   <label htmlFor="name">Your name</label>
