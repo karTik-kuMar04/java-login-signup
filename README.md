@@ -2,7 +2,11 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
-First, run the development server:
+Copy `.env.example` to `.env.local` to set the frontend API origin to
+`http://localhost:8080`. Start the Spring Boot backend from `auth-backend`
+with `./mvnw spring-boot:run` and its MongoDB connection configured.
+
+Then run the frontend development server:
 
 ```bash
 npm run dev

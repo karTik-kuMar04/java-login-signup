@@ -1,11 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import type { State } from "./auth-form";
+import type { ReactNode } from "react";
 import styles from "./auth-page.module.css";
 
-export default function AuthPage({ isSignup = false, state, children }: {
-  isSignup?: boolean; state: State; children: React.ReactNode;
+export type AuthNotice = {
+  kind: "success" | "error" | "info";
+  message: string;
+  action?: { href: string; label: string };
+};
+
+export default function AuthPage({ isSignup = false, notice, onNotice, children }: {
+  isSignup?: boolean;
+  notice: AuthNotice | null;
+  onNotice: (notice: AuthNotice | null) => void;
+  children: ReactNode;
 }) {
   return (
     <main className={styles.page}>
@@ -119,7 +128,7 @@ export default function AuthPage({ isSignup = false, state, children }: {
               className={styles.googleButton}
               type="button"
               onClick={() =>
-                state.inform("Google sign-in isn't connected in this preview.")
+                onNotice({ kind: "info", message: "Use your email to continue. Google sign-in is unavailable." })
               }
             >
               <svg viewBox="0 0 18 18" aria-hidden="true">
@@ -163,10 +172,11 @@ export default function AuthPage({ isSignup = false, state, children }: {
           </footer>
         </section>
       </section>
-      {state.notice && (
-        <div className={styles.toast} data-failed={state.notice.failed}>
-          <span role={state.notice.failed ? "alert" : "status"}>{state.notice.message}</span>
-          <button type="button" aria-label="Dismiss message" onClick={state.dismiss}>×</button>
+      {notice && (
+        <div className={styles.toast} data-failed={notice.kind === "error"}>
+          <span role={notice.kind === "error" ? "alert" : "status"}>{notice.message}</span>
+          {notice.action && <Link href={notice.action.href}>{notice.action.label}</Link>}
+          <button type="button" aria-label="Dismiss message" onClick={() => onNotice(null)}>×</button>
         </div>
       )}
     </main>

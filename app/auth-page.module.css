@@ -367,6 +367,10 @@
 .form {
   display: grid;
   gap: 15px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
 .field {
@@ -499,14 +503,6 @@
   font-size: 15px;
 }
 
-.formNotice {
-  min-height: 14px;
-  margin: -5px 0 -7px;
-  color: #8a6544;
-  font-size: 10px;
-  line-height: 1.5;
-}
-
 .termsNote {
   margin: 16px 0 0;
   color: #a0a6a0;
@@ -557,6 +553,10 @@
 }
 
 @media (max-width: 640px) {
+  .field input {
+    font-size: 16px;
+  }
+
   .page {
     display: block;
     padding: 0;
@@ -648,6 +648,7 @@
 
 .field input[aria-invalid="true"] { border-color: #a34236; }
 .error { color: #963c30; font-size: 12px; line-height: 1.4; }
+.fieldHint { color: #58735d; font-size: 12px; line-height: 1.4; }
 .submitButton:disabled { cursor: wait; opacity: .78; transform: none; }
 .spinner {
   width: 15px;
@@ -677,4 +678,5 @@
   box-shadow: 0 8px 30px #26382a26;
 }
 .toast[data-failed=true] { border-left-color: #a34236; }
+.toast a { flex-shrink: 0; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .toast button { padding: 4px 6px; cursor: pointer; font-size: 18px; }
