@@ -27,6 +27,7 @@ export default function LoginForm({ onNotice }: { onNotice: (notice: AuthNotice 
     onNotice(null);
     try {
       const result = await login({ email, password });
+      console.log(result);
       reset();
       onNotice({ kind: "success", message: result.message || "Signed in successfully." });
     } catch (error) {

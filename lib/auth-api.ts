@@ -37,7 +37,7 @@ export function login(credentials: LoginCredentials) {
 }
 
 export function registerAccount(credentials: RegisterCredentials) {
-  return postAuth("/api/users/lregister", credentials);
+  return postAuth("/api/users/register", credentials);
 }
 
 export function getAuthError(error: unknown) {

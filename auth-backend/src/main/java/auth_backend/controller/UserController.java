@@ -22,7 +22,7 @@ public class UserController {
         this.userService = userService;
     }
 
-    @PostMapping({"/lregister", "/register"})
+    @PostMapping("/register")
     public ResponseEntity<?> createUser(@Valid @RequestBody User user) {
         if (userService.emailExists(user.getEmail())) {
             return ResponseEntity
